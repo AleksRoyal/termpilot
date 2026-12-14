@@ -179,7 +179,7 @@ function termpilot_render_page() {
 		<?php termpilot_conflict_notice(); ?>
 
 		<p class="description termpilot-intro">
-			<?php esc_html_e( 'Terms are shown in the order set here everywhere: category lists and menus on the site, the categories of a post, and the admin. The order is set level by level: the top level, then the children of each term.', 'termpilot' ); ?>
+			<?php esc_html_e( 'For enabled taxonomies, terms are shown in the order set here instead of by name: in category lists on the site, in the categories of a post and in the admin. The order is set level by level: the top level, then the children of each term.', 'termpilot' ); ?>
 		</p>
 
 		<?php

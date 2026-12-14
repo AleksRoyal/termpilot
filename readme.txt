@@ -1,4 +1,4 @@
-=== TermPilot – Category & Taxonomy Order ===
+=== TermPilot ===
 Contributors: alexandrpolyakov
 Tags: category order, taxonomy order, term order, sort categories, drag and drop
 Requires at least: 6.0
@@ -8,15 +8,21 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Drag-and-drop order for categories, tags and custom taxonomies that holds everywhere, survives caching and imports your existing order.
+Drag-and-drop order for categories, tags and custom taxonomies, applied in the SQL query so it survives caching. Imports your existing order.
 
 == Description ==
 
-TermPilot lets you put categories, tags and custom taxonomy terms in any order you like and keeps that order everywhere WordPress lists them: category widgets and menus, `wp_list_categories()`, `get_terms()`, `get_categories()`, the categories of a post, the category checklist in the editor and the term lists in the admin.
+TermPilot lets you put categories, tags and custom taxonomy terms in any order you like. Choose which taxonomies get manual order in the settings; categories are enabled by default.
 
-**Why the order does not break**
+**Where the order applies**
 
-Many ordering plugins fetch the terms first and then re-sort them in PHP. Any call that bypasses their filters, or an answer served from a cache, comes back in the wrong order. TermPilot sets the order in the SQL query itself, so WordPress caches an already ordered result and every function sees the same order. Persistent object caches are supported.
+For an enabled taxonomy, the manual order replaces the default sorting by name. That covers the usual places where WordPress lists terms: category widgets, `wp_list_categories()`, `get_terms()` and `get_categories()` without an explicit `orderby`, the categories and tags of a post, the category checklist in the editor and the term lists in the admin.
+
+The order is not applied when the code asks for a different sorting on purpose: by count, slug, ID, a meta value or an include list. A term list in the admin that you sort by clicking a column header also keeps that sorting. `wp_dropdown_categories()` sorts by ID by default; pass `'orderby' => 'name'` to it to use the manual order. WooCommerce product categories are not offered because WooCommerce has its own ordering for them.
+
+**Why the order survives caching**
+
+Some ordering plugins fetch the terms first and re-sort them in PHP, so a call that bypasses their filters, or a result served from a cache, can come back in a different order. TermPilot sets the order in the SQL query itself, so WordPress caches an already ordered result. Persistent object caches are supported.
 
 **Easy to use**
 
@@ -43,7 +49,7 @@ Positions are written in bulk: saving a level or adding a term costs a handful o
 
 **Translations**
 
-English, Russian, Spanish, German, French, Brazilian Portuguese, Simplified Chinese and Japanese are included.
+TermPilot is translation-ready. Translations are provided through translate.wordpress.org.
 
 == Installation ==
 

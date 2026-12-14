@@ -2,11 +2,11 @@
 
 WordPress plugin: drag-and-drop order for categories, tags and custom taxonomies.
 
-- The order is applied in the SQL query itself (`terms_clauses`), so it holds everywhere and survives caching, including persistent object caches.
+- The order is applied in the SQL query itself (`terms_clauses`), so it survives caching, including persistent object caches.
 - Ordering screen under **Posts → Term Order**: drag and drop, ↑ ↓, position field, "Sort A–Z", level-by-level ordering of hierarchical taxonomies.
 - Imports the order from Custom Taxonomy Order and Category Order and Taxonomy Terms Order on activation.
 - Bulk writes: a handful of queries per save even with thousands of terms.
-- Translations: English, Russian, Spanish, German, French, Brazilian Portuguese, Simplified Chinese, Japanese.
+- Translation-ready (translations via translate.wordpress.org).
 
 ## Install
 

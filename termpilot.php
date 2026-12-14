@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       TermPilot – Category & Taxonomy Order
- * Description:       Drag-and-drop order for categories, tags and custom taxonomies. The order is applied in the SQL query itself, so it holds everywhere and survives caching. Imports the order from Custom Taxonomy Order and Category Order and Taxonomy Terms Order.
+ * Plugin Name:       TermPilot
+ * Description:       Drag-and-drop order for categories, tags and custom taxonomies. The order is applied in the SQL query itself, so it survives caching. Imports the order from Custom Taxonomy Order and Category Order and Taxonomy Terms Order.
  * Version:           1.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -9,7 +9,6 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       termpilot
- * Domain Path:       /languages
  *
  * Plugin files:
  * includes/core.php    — settings, reading and renumbering the order, import from term_order plugins.
@@ -43,15 +42,6 @@ require_once TERMPILOT_DIR . 'includes/query.php';
 
 register_activation_hook( __FILE__, 'termpilot_activate' );
 
-/**
- * Bundled translations (languages/). Translations from translate.wordpress.org take priority.
- *
- * @return void
- */
-function termpilot_load_textdomain() {
-	load_plugin_textdomain( 'termpilot', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-}
-add_action( 'init', 'termpilot_load_textdomain', 0 );
 
 if ( is_admin() ) {
 	require_once TERMPILOT_DIR . 'admin/order-page.php';
