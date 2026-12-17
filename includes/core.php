@@ -21,23 +21,25 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return array{taxonomies: string[]}
  */
 function termpilot_settings() {
-	// Read by every term query on the site: parse the option once per request (again after it changes).
-	static $memo = null;
+	// Keyed by site and by the raw option: correct after switch_to_blog() and after the option changes;
+	// get_option() itself is served from the autoloaded options cache.
+	static $memo = array();
 
-	if ( null !== $memo && ! did_action( 'update_option_' . TERMPILOT_OPTION ) && ! did_action( 'add_option_' . TERMPILOT_OPTION ) ) {
-		return $memo;
+	$raw  = get_option( TERMPILOT_OPTION, array() );
+	$raw  = is_array( $raw ) ? $raw : array();
+	$site = get_current_blog_id();
+
+	if ( isset( $memo[ $site ] ) && $memo[ $site ][0] === $raw ) {
+		return $memo[ $site ][1];
 	}
-
-	$raw = get_option( TERMPILOT_OPTION, array() );
-	$raw = is_array( $raw ) ? $raw : array();
 
 	$taxonomies = isset( $raw['taxonomies'] ) && is_array( $raw['taxonomies'] )
 		? array_values( array_filter( array_map( 'sanitize_key', $raw['taxonomies'] ) ) )
 		: array( 'category' );
 
-	$memo = array( 'taxonomies' => $taxonomies );
+	$memo[ $site ] = array( $raw, array( 'taxonomies' => $taxonomies ) );
 
-	return $memo;
+	return $memo[ $site ][1];
 }
 
 /**
@@ -110,7 +112,7 @@ function termpilot_load_terms( $taxonomy, $old_order = false ) {
 
 	// The admin screen needs the tree several times per request — one query.
 	$memo = &termpilot_load_terms_memo();
-	$key  = $taxonomy . ( $old_order ? ':old' : '' );
+	$key  = get_current_blog_id() . ':' . $taxonomy . ( $old_order ? ':old' : '' );
 
 	if ( isset( $memo[ $key ] ) ) {
 		return $memo[ $key ];
@@ -452,15 +454,15 @@ add_action( 'delete_term', 'termpilot_load_terms_flush' );
  * @return bool
  */
 function termpilot_term_order_column_exists() {
-	static $exists = null;
+	global $wpdb;
+	static $exists = array();
 
-	if ( null === $exists ) {
-		global $wpdb;
+	if ( ! isset( $exists[ $wpdb->terms ] ) ) {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table structure check.
-		$exists = (bool) $wpdb->get_var( "SHOW COLUMNS FROM {$wpdb->terms} LIKE 'term_order'" );
+		$exists[ $wpdb->terms ] = (bool) $wpdb->get_var( "SHOW COLUMNS FROM {$wpdb->terms} LIKE 'term_order'" );
 	}
 
-	return $exists;
+	return $exists[ $wpdb->terms ];
 }
 
 /**

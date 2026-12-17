@@ -4,7 +4,7 @@ Tags: category order, taxonomy order, term order, sort categories, drag and drop
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -88,10 +88,17 @@ Yes. Each site has its own order and settings.
 
 == Changelog ==
 
+= 1.0.1 =
+* Fix: with the plugin active, saving a post in the classic editor could drop its categories (the post ended up in Uncategorized). Cached term queries that ask only for IDs (fields => ids / tt_ids) returned 1 instead of the term IDs. The position is now read by a subquery and the query's SELECT is left untouched.
+* Multisite: settings and cached checks are kept per site, so switch_to_blog() reads the right settings.
+
 = 1.0.0 =
 * First public release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Important fix: saving a post could remove its categories. Update recommended.
 
 = 1.0.0 =
 First public release.

@@ -93,30 +93,24 @@ function termpilot_terms_clauses( $clauses, $taxonomies, $args ) {
 	$taxonomies = array_values( array_filter( (array) $taxonomies ) );
 	$enabled    = array_values( array_intersect( $taxonomies, termpilot_enabled_taxonomies() ) );
 
-	if ( count( $enabled ) === count( $taxonomies ) ) {
-		$clauses['join'] .= $wpdb->prepare(
-			" LEFT JOIN {$wpdb->termmeta} AS termpilot_o ON ( termpilot_o.term_id = t.term_id AND termpilot_o.meta_key = %s )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name.
-			TERMPILOT_META
-		);
-	} else {
+	// The position comes from a scalar subquery tied to t.term_id only. The query's fields and joins stay
+	// untouched: WP_Term_Query treats a changed SELECT as "fields filtered" and then caches whole term
+	// objects, so a cached call with fields => ids / tt_ids returned 1 for every term (the post editor
+	// lost the post's categories on save). Selecting nothing extra also keeps MySQL 5.7+ happy with
+	// DISTINCT, since the ORDER BY depends only on the selected t.term_id.
+	$subquery = "SELECT CAST( termpilot_m.meta_value AS SIGNED ) FROM {$wpdb->termmeta} AS termpilot_m";
+	$where    = 'termpilot_m.term_id = t.term_id AND termpilot_m.meta_key = %s';
+	$values   = array( TERMPILOT_META );
+
+	if ( count( $enabled ) !== count( $taxonomies ) ) {
 		// Mixed query: only terms of enabled taxonomies get a position (a disabled one may keep an old one).
-		// tt is joined by core before this filter runs.
-		$in               = implode( ',', array_fill( 0, count( $enabled ), '%s' ) );
-		$clauses['join'] .= $wpdb->prepare(
-			" LEFT JOIN {$wpdb->termmeta} AS termpilot_o ON ( termpilot_o.term_id = t.term_id AND termpilot_o.meta_key = %s AND tt.taxonomy IN ({$in}) )", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table name and %s placeholders only.
-			array_merge( array( TERMPILOT_META ), $enabled )
-		);
+		$subquery .= " INNER JOIN {$wpdb->term_taxonomy} AS termpilot_tt ON termpilot_tt.term_id = termpilot_m.term_id";
+		$where    .= ' AND termpilot_tt.taxonomy IN (' . implode( ',', array_fill( 0, count( $enabled ), '%s' ) ) . ')';
+		$values    = array_merge( $values, $enabled );
 	}
 
 	// Terms without a position (added bypassing hooks, e.g. straight into the database) go last, by name.
-	$position = 'CAST( termpilot_o.meta_value AS SIGNED )';
-
-	if ( ! empty( $clauses['distinct'] ) ) {
-		// With DISTINCT (get_the_terms, meta_query) MySQL 5.7+ requires ORDER BY expressions to be selected
-		// or depend on the selected key; the meta value does not, so it is added to the SELECT.
-		$clauses['fields'] .= ', ' . $position . ' AS termpilot_pos';
-		$position           = 'termpilot_pos';
-	}
+	$position = $wpdb->prepare( "( {$subquery} WHERE {$where} LIMIT 1 )", $values ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- table names and %s placeholders only.
 
 	$clauses['orderby'] = 'ORDER BY ( ' . $position . ' IS NULL ) ASC, ' . $position . ' ' . $order . ', t.name ' . $order;
 	// The direction is already part of every expression; core appends order after orderby.

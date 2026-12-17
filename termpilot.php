@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       TermPilot
  * Description:       Drag-and-drop order for categories, tags and custom taxonomies. The order is applied in the SQL query itself, so it survives caching. Imports the order from Custom Taxonomy Order and Category Order and Taxonomy Terms Order.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Alexandr Polyakov
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TERMPILOT_VERSION', '1.0.0' );
+define( 'TERMPILOT_VERSION', '1.0.1' );
 define( 'TERMPILOT_FILE', __FILE__ );
 define( 'TERMPILOT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'TERMPILOT_URL', plugin_dir_url( __FILE__ ) );
